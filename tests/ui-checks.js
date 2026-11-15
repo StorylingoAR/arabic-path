@@ -61,7 +61,7 @@ const ok = (c, m) => { if (!c) fails.push(m); else console.log('  ✓', m); };
     ok(await page.evaluate(() => currentView) === 'test', '#/test renders the knowledge test');
     await page.goto(BASE + '#/tracks', { waitUntil: 'load' });
     ok(await page.evaluate(() => currentView) === 'trackSelect', '#/tracks renders tracks');
-    ok(await page.evaluate(() => document.title) === 'Tracks — Arabic Academy', 'document.title follows the view');
+    ok(await page.evaluate(() => document.title) === 'Tracks — Arabic Path', 'document.title follows the view');
     const rep = await page.evaluate(() => { openChapter(3); return document.getElementById('reportLink').href; });
     ok(/mailto:.*%20Chapter%202/.test(rep) || /Chapter%202/.test(decodeURIComponent(rep).replace(/ /g, '%20')), 'footer report link is pre-filled with the current chapter');
     await ctx.close();

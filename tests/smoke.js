@@ -29,6 +29,12 @@ const URL = process.env.APP_URL || 'http://localhost:8765/index.html';
     for (const { id } of ids.filter(x => x.track === track)) {
       await page.evaluate(i => openChapter(i), id);
       for (const tab of ['content', 'vocab', 'exercises', 'speaking']) {
+        // Review chapters hide an empty Vocabulary/Speaking tab: its button must be hidden, and nothing else to check.
+        const shown = await page.evaluate(t => tabIsShown(t), tab);
+        if (!shown) {
+          check(await page.evaluate(t => document.getElementById('tab-' + t).hidden, tab), `chapter ${id} tab ${tab} is empty but its button shows`);
+          continue;
+        }
         await page.evaluate(t => switchTab(t), tab);
         const len = await page.evaluate(t => document.getElementById('panel-' + t).innerText.trim().length, tab);
         check(len > 0, `chapter ${id} tab ${tab} is empty`);

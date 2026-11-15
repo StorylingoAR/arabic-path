@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Arabic Academy — Interactive Arabic Learning</title>
-<meta name="description" content="Free, self-paced Arabic lessons: Classical/Qur'anic grammar and everyday Gulf (Emirati) Arabic, with vocabulary cards, exercises and speaking practice.">
+<title>Arabic Path — learn Arabic step by step · by Unique Arabic</title>
+<meta name="description" content="Arabic Path by Unique Arabic: free, step-by-step Arabic lessons — Classical/Qur'anic grammar, a picture track for young children and everyday Gulf Arabic, with word cards, exercises and speaking practice.">
 <meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111922" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b6ca8'/%3E%3Ctext x='32' y='47' font-size='40' text-anchor='middle' fill='white' font-family='serif'%3E%D8%B9%3C/text%3E%3C/svg%3E">
@@ -318,6 +318,7 @@
     cursor:pointer; font-size:14.5px; font-weight:600; color:var(--text-muted); white-space:nowrap;
   }
   .nav-tabs button:hover { color:var(--text); }
+  .nav-tabs button[hidden] { display:none; }
   .nav-tabs button.active { background:var(--surface); color:var(--text); box-shadow:var(--shadow-sm); }
   .nav-tabs .tab-dot { width:8px; height:8px; border-radius:50%; background:var(--success); display:none; }
   .nav-tabs .tab-dot.on { display:inline-block; }
@@ -562,9 +563,9 @@
 
 <header class="app-bar">
   <div class="app-bar-inner">
-    <button class="brand" onclick="showDashboard()" aria-label="Arabic Academy — home">
+    <button class="brand" onclick="showDashboard()" aria-label="Arabic Path — home">
       <span class="brand-mark arabic" lang="ar" aria-hidden="true">ع</span>
-      <span>Arabic Academy</span>
+      <span>Arabic Path</span>
     </button>
     <nav class="nav-links" aria-label="Main">
       <button data-nav="dashboard" onclick="showDashboard()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>
@@ -584,7 +585,7 @@
     <a href="terms.html">Terms</a>
     <a id="reportLink" href="#">Report a mistake</a>
   </nav>
-  <div>Arabic Academy — free, self-paced Arabic. Spotted a typo or a grammar mistake? Tell us and we'll check it.</div>
+  <div>Arabic Path — free, by Unique Arabic. Seen a mistake? Tell us and we will fix it.</div>
 </footer>
 
 <nav class="bottom-nav" aria-label="Main">
@@ -7515,7 +7516,7 @@ const ICON_CHEVRON = `<svg class="u-chev" viewBox="0 0 24 24" aria-hidden="true"
 const ICON_SEARCH = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`;
 
 function setTitle(t) {
-  document.title = t ? `${t} — Arabic Academy` : 'Arabic Academy — Interactive Arabic Learning';
+  document.title = t ? `${t} — Arabic Path` : 'Arabic Path — learn Arabic step by step · by Unique Arabic';
 }
 function markNav(view) {
   document.body.classList.toggle('is-login', currentView === 'login');
@@ -7538,7 +7539,7 @@ function updateReportLink() {
   if (!a) return;
   const where = currentChapter ? `${currentChapter.label}: ${currentChapter.title}` : 'General';
   const body = `Where: ${where}\nTrack: ${progress.selectedTrack}\n\nWhat looks wrong:\n`;
-  a.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Arabic Academy — mistake report')}&body=${encodeURIComponent(body)}`;
+  a.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Arabic Path — mistake report')}&body=${encodeURIComponent(body)}`;
 }
 
 /* =====================================================================
@@ -7894,11 +7895,12 @@ function currentStreak() {
   if (!progress.lastVisitDate) return 0;
   return daysBetween(progress.lastVisitDate, todayStr()) <= 1 ? (progress.streak || 0) : 0;
 }
-function levelLabel(xp) {
-  if (xp < 40) return "Beginner";
-  if (xp < 100) return "Elementary";
-  if (xp < 200) return "Intermediate";
-  return "Advanced";
+// The level is named after the chapters finished (any track), not after XP:
+// one chapter gives up to about 120 XP, so XP bands made people "Advanced" after two.
+function levelLabel() {
+  const done = chapters.filter(c => !c.locked && chapterProgressPct(c) >= COMPLETION_THRESHOLD).length;
+  const name = done <= 5 ? 'Starter' : done <= 15 ? 'Builder' : done <= 25 ? 'Reader' : 'Finisher';
+  return `${name} · ${done} finished`;
 }
 
 function chapterProgressPct(chapter) {
@@ -8161,7 +8163,7 @@ function renderStatsBar() {
   return `
     <div class="stats-bar">
       <div class="stat-card"><div class="stat-value">🔥 ${currentStreak()}</div><div class="stat-label">Day streak</div></div>
-      <div class="stat-card"><div class="stat-value">${xp} XP</div><div class="stat-label">${levelLabel(xp)}</div></div>
+      <div class="stat-card"><div class="stat-value">${xp} XP</div><div class="stat-label">${levelLabel()}</div></div>
       <div class="stat-card"><div class="stat-value">${overallPct()}%</div><div class="stat-label">Track progress</div></div>
     </div>`;
 }
@@ -8306,7 +8308,7 @@ function viewDashboard() {
         <div class="av-ar arabic">رَبِّ زِدْنِي عِلْمًا</div>
         <div class="av-en">"My Lord, increase me in knowledge" — Qur'an, Surah Ta-Ha 20:114</div>
       </div>
-      <p>Learning and sharing knowledge is its own reward — that's the spirit this project is built in. This started as my own self-learning project, and I'll keep adding chapters along the way. There are no copyrights on it — copy it, republish it, or share it however you like.</p>
+      <p>Learning and sharing knowledge is its own reward — that's the spirit this project is built in. This began as a self-learning project and keeps growing, one lesson at a time. Free to use and share for learning. Please do not sell it or republish it as your own.</p>
       <div class="setting-row">
         <div class="sr-text">
           <div class="sr-title" id="gateLabel">Lock chapters in order</div>
@@ -8374,6 +8376,14 @@ const TABS = [
   { id: 'exercises', icon: '✏️', label: 'Exercises' },
   { id: 'speaking', icon: '🎤', label: 'Speaking' }
 ];
+// Review chapters have no word list or phrases: their empty tabs are hidden.
+function tabIsShown(id, ch) {
+  ch = ch || currentChapter;
+  if (id === 'vocab') return !!(ch && (ch.vocabCategories || []).length);
+  if (id === 'speaking') return !!(ch && (ch.speakingPhrases || []).length);
+  return true;
+}
+function shownTabs() { return TABS.filter(t => tabIsShown(t.id)); }
 
 function viewChapter(ch, tab) {
   currentView = 'chapter';
@@ -8402,7 +8412,7 @@ function viewChapter(ch, tab) {
     <div class="tabs-wrap">
       <div class="nav-tabs" role="tablist" aria-label="Chapter sections" onkeydown="tabKey(event)">
         ${TABS.map(t => `
-          <button role="tab" class="tab-btn" id="tab-${t.id}" data-tab="${t.id}" aria-controls="panel-${t.id}" aria-selected="false" tabindex="-1">
+          <button role="tab" class="tab-btn" id="tab-${t.id}" data-tab="${t.id}" aria-controls="panel-${t.id}" aria-selected="false" tabindex="-1"${tabIsShown(t.id, ch) ? '' : ' hidden'}>
             <span class="tab-ico" aria-hidden="true">${t.icon}</span><span>${t.label}</span><span class="tab-dot" id="dot-${t.id}" title="Completed"></span>
           </button>`).join('')}
       </div>
@@ -8426,15 +8436,17 @@ function viewChapter(ch, tab) {
 function tabKey(e) {
   const keys = { ArrowRight: 1, ArrowLeft: -1, Home: 'first', End: 'last' };
   if (!(e.key in keys)) return;
-  const i = TABS.findIndex(t => t.id === currentTab);
+  const tabs = shownTabs();
+  const i = tabs.findIndex(t => t.id === currentTab);
   const step = keys[e.key];
-  const j = step === 'first' ? 0 : step === 'last' ? TABS.length - 1 : (i + step + TABS.length) % TABS.length;
+  const j = step === 'first' ? 0 : step === 'last' ? tabs.length - 1 : (i + step + tabs.length) % tabs.length;
   e.preventDefault();
-  switchTab(TABS[j].id, true);
-  document.getElementById('tab-' + TABS[j].id).focus();
+  switchTab(tabs[j].id, true);
+  document.getElementById('tab-' + tabs[j].id).focus();
 }
 
 function switchTab(tab, userInitiated) {
+  if (!tabIsShown(tab)) tab = 'content';   // e.g. an old link to a review's hidden tab
   currentTab = tab;
   document.querySelectorAll('.tab-btn').forEach(b => {
     const on = b.dataset.tab === tab;
@@ -8513,7 +8525,9 @@ function renderContentTab() {
     }
   });
   html += `<div class="section-nav-footer">
-    <button class="action-btn" onclick="switchTab('vocab', true)">Continue to Vocabulary →</button>
+    ${tabIsShown('vocab')
+      ? `<button class="action-btn" onclick="switchTab('vocab', true)">Continue to Vocabulary →</button>`
+      : `<button class="action-btn" onclick="switchTab('exercises', true)">Continue to Exercises →</button>`}
   </div>`;
   document.getElementById('panel-content').innerHTML = html;
 }
@@ -8821,7 +8835,7 @@ function submitCreative(exId, i) {
     fb.textContent = "Write something first — even one short sentence counts!";
     return; // an empty box earns nothing and is not recorded
   }
-  fb.textContent = "Nice work — saved. A teacher or native speaker can review this for accuracy.";
+  fb.textContent = "Nice work. This one is for you — compare it with the examples in the lesson.";
   markExerciseAttempted(exId, 100);
 }
 
@@ -8865,7 +8879,7 @@ function renderSpeakingTab() {
     return;
   }
   panel.innerHTML = `
-    <p style="text-align:center;color:var(--text-muted);">Press <strong>Listen</strong> to hear the phrase, then <strong>Record</strong> yourself saying it for an instant similarity score.</p>
+    <p style="text-align:center;color:var(--text-muted);">Tap <strong>Listen</strong>, then <strong>Speak</strong> and say it. The app shows what it heard.</p>
     <div class="speak-tracker" id="speakTracker" role="group" aria-label="Phrases in this chapter"></div>
     <div class="speak-card">
       <div class="sp-icon" id="spIcon"></div>
@@ -8876,7 +8890,7 @@ function renderSpeakingTab() {
     <div class="speak-controls">
       <button class="action-btn listen-btn" onclick="listenToTarget()">🔊 Listen</button>
       ${canRecognizeSpeech()
-        ? `<button class="action-btn mic-btn" id="micBtn" onclick="startRecording()">🎙️ Record &amp; Check</button>`
+        ? `<button class="action-btn mic-btn" id="micBtn" onclick="startRecording()">🎙️ Speak &amp; check</button>`
         : `<button class="action-btn mic-btn" id="saidItBtn" onclick="markSaidIt()">✓ I said it</button>`}
     </div>
     ${canRecognizeSpeech() ? '' : `<p class="speak-note" style="text-align:center;color:var(--text-muted);font-size:14px;">This browser can't listen to your voice. Say the phrase out loud, then tap <strong>I said it</strong>.</p>`}

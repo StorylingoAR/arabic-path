@@ -127,13 +127,13 @@ function scoreAndShowResult(transcript) {
   const verdictEl = document.getElementById('speakVerdict');
   if (similarity > 0.85) {
     fill.style.background = 'var(--success)'; verdictEl.style.color = 'var(--success-text)';
-    verdictEl.textContent = `Excellent! 🌟 (${pct}% match)`;
+    verdictEl.textContent = 'Heard clearly ✓';
   } else if (similarity > 0.55) {
     fill.style.background = 'var(--warning-line)'; verdictEl.style.color = 'var(--warning-text)';
-    verdictEl.textContent = `Close — keep practicing. (${pct}% match)`;
+    verdictEl.textContent = 'Almost — listen again and try once more.';
   } else {
     fill.style.background = 'var(--danger)'; verdictEl.style.color = 'var(--danger-text)';
-    verdictEl.textContent = `Try again. (${pct}% match)`;
+    verdictEl.textContent = 'The phone did not catch it — try again, a little slower.';
   }
 
   markSpeakingAttempt(speakIndex);
@@ -175,7 +175,7 @@ async function startRecording() {
       showRecordingError(`Couldn't capture audio (${err.message || err}). Try again.`);
     } finally {
       micBtn.classList.remove('listening');
-      micBtn.textContent = '🎙️ Record & Check';
+      micBtn.textContent = '🎙️ Speak & check';
     }
     return;
   }
@@ -183,7 +183,7 @@ async function startRecording() {
   // Browser fallback
   const BrowserSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!BrowserSpeechRecognition) {
-    showRecordingError("⚠️ This browser doesn't support speech recognition — try the app instead.");
+    showRecordingError("⚠️ The speaking check needs Chrome or Edge. You can still listen and repeat out loud.");
     return;
   }
   const recognizer = new BrowserSpeechRecognition();
@@ -204,7 +204,7 @@ async function startRecording() {
   };
   recognizer.onend = () => {
     micBtn.classList.remove('listening');
-    micBtn.textContent = '🎙️ Record & Check';
+    micBtn.textContent = '🎙️ Speak & check';
   };
 
   try {
@@ -213,6 +213,6 @@ async function startRecording() {
     console.error('Speech recognition failed:', err);
     showRecordingError(`Couldn't capture audio (${err.message || err}). Try again.`);
     micBtn.classList.remove('listening');
-    micBtn.textContent = '🎙️ Record & Check';
+    micBtn.textContent = '🎙️ Speak & check';
   }
 }
