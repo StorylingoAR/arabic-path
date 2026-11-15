@@ -63,7 +63,7 @@ const URL = process.env.APP_URL || 'http://localhost:8765/index.html';
             if (!chip || !/Score: (\d+) \/ \1$/.test(chip.textContent.trim())) out.problems.push(ex.id + ' sentence not full score: ' + (chip && chip.textContent));
             out.sent++;
           } else if (ex.type === 'translate') {
-            ex.items.forEach((it, i) => { document.getElementById(`${ex.id}-in${i}`).value = it.keywords[0]; });
+            ex.items.forEach((it, i) => { document.getElementById(`${ex.id}-in${i}`).value = it.en; });
             scoreTranslate(ex.id, ex.items.map(i => i.keywords));
             const chip = document.getElementById(ex.id + '-score');
             if (!chip || !/Score: (\d+) \/ \1$/.test(chip.textContent.trim())) out.problems.push(ex.id + ' translate not full score: ' + (chip && chip.textContent));

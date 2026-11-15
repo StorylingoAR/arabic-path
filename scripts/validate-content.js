@@ -90,6 +90,7 @@ chapters.forEach(c => {
       case 'translate':
         (ex.items || []).forEach((it, i) => {
           if (!isStr(it.ar)) err(ew, `item ${i} missing "ar"`);
+          if (!isStr(it.en)) err(ew, `item ${i} needs "en": a full model English sentence (shown when the answer is wrong)`);
           if (!Array.isArray(it.keywords) || !it.keywords.length) err(ew, `item ${i} needs a non-empty keywords array`);
           else if (it.keywords.some(k => k !== String(k).toLowerCase())) err(ew, `item ${i} keywords must be lowercase (answers are lowercased before matching)`);
         });
