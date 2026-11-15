@@ -7487,6 +7487,8 @@ function mergeProgress(localP, cloudP) {
   out.lastChapterId = recent.lastChapterId != null ? recent.lastChapterId : other.lastChapterId;
   out.selectedTrack = a.selectedTrack || b.selectedTrack;
   out.gatingEnabled = a.gatingEnabled || b.gatingEnabled;
+  const testDates = [a.lastTestXpDate, b.lastTestXpDate].filter(Boolean);
+  if (testDates.length) out.lastTestXpDate = testDates.reduce((x, y) => daysBetween(x, y) >= 0 ? y : x);
   new Set([...Object.keys(a.chapters), ...Object.keys(b.chapters)]).forEach(id => {
     const ca = a.chapters[id] || {}, cb = b.chapters[id] || {};
     const exercises = {};
@@ -7799,7 +7801,6 @@ function viewVoiceSetup() {
 }
 
 function initApp() {
-  touchVisit();
   // Open straight to the course — the account system, if configured, only
   // ever works in the background or on request.
   enterApp();
@@ -7876,6 +7877,9 @@ function daysBetween(a, b) {
   const da = new Date(ay, am-1, ad), db = new Date(by, bm-1, bd);
   return Math.round((db - da) / 86400000);
 }
+// A day counts for the streak when some practice is checked that day (any exercise,
+// speaking phrase or test section) — not when the app is merely opened.
+// lastVisitDate therefore means "last day with practice".
 function touchVisit() {
   const today = todayStr();
   if (progress.lastVisitDate === today) return; // already counted today
@@ -7885,7 +7889,11 @@ function touchVisit() {
     progress.streak = 1;
   }
   progress.lastVisitDate = today;
-  saveProgress(progress);
+}
+// The streak as it stands today: it lapses when a whole day was missed.
+function currentStreak() {
+  if (!progress.lastVisitDate) return 0;
+  return daysBetween(progress.lastVisitDate, todayStr()) <= 1 ? (progress.streak || 0) : 0;
 }
 function levelLabel(xp) {
   if (xp < 40) return "Beginner";
@@ -8057,14 +8065,18 @@ function recordTestBlockResult(exId, score, total) {
       (acc, r) => ({ score: acc.score + r.score, total: acc.total + r.total }), { score: 0, total: 0 }
     );
     const pct = Math.round((totals.score / totals.total) * 100);
-    const xpGain = totals.score * 2;
+    touchVisit();
+    // XP for the random test is given once a day, so retaking it can't farm XP.
+    const firstToday = progress.lastTestXpDate !== todayStr();
+    const xpGain = firstToday ? totals.score * 2 : 0;
     progress.xp = (progress.xp || 0) + xpGain;
+    if (firstToday) progress.lastTestXpDate = todayStr();
     saveProgress(progress);
     const summary = document.getElementById('testSummary');
     summary.classList.add('show');
     summary.innerHTML = `
       <h2>Test complete! 🎉</h2>
-      <p>You scored ${totals.score} / ${totals.total} (${pct}%) — earned +${xpGain} XP.</p>
+      <p>You scored ${totals.score} / ${totals.total} (${pct}%) — ${firstToday ? `earned +${xpGain} XP.` : 'XP for the test is given once a day — come back tomorrow for more.'}</p>
       <button class="action-btn" onclick="showDashboard()">Back to home</button>
     `;
     summary.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -8149,7 +8161,7 @@ function renderStatsBar() {
   const xp = progress.xp || 0;
   return `
     <div class="stats-bar">
-      <div class="stat-card"><div class="stat-value">🔥 ${progress.streak || 0}</div><div class="stat-label">Day streak</div></div>
+      <div class="stat-card"><div class="stat-value">🔥 ${currentStreak()}</div><div class="stat-label">Day streak</div></div>
       <div class="stat-card"><div class="stat-value">${xp} XP</div><div class="stat-label">${levelLabel(xp)}</div></div>
       <div class="stat-card"><div class="stat-value">${overallPct()}%</div><div class="stat-label">Track progress</div></div>
     </div>`;
@@ -8824,6 +8836,7 @@ function showScoreChip(exId, score, total) {
   }
 }
 function markExerciseAttempted(exId, pct) {
+  touchVisit();
   const cid = currentChapter.id;
   progress.chapters[cid] = progress.chapters[cid] || { exercises:{}, speakingAttempts:0, speakAttemptedIdx:[] };
   const prevPct = progress.chapters[cid].exercises[exId] || 0;
@@ -8910,6 +8923,7 @@ function prevPhrase() { speakIndex = (speakIndex-1+currentChapter.speakingPhrase
 
 
 function markSpeakingAttempt(idx) {
+  touchVisit();
   const cid = currentChapter.id;
   progress.chapters[cid] = progress.chapters[cid] || { exercises:{}, speakingAttempts:0, speakAttemptedIdx:[] };
   const cp = progress.chapters[cid];
