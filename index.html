@@ -7898,8 +7898,10 @@ function chapterProgressPct(chapter) {
   if (chapter.locked) return 0;
   const cp = progress.chapters[chapter.id];
   if (!cp) return 0;
-  const totalEx = chapter.exercises ? chapter.exercises.length : 0;
-  const doneEx = cp.exercises ? Object.keys(cp.exercises).length : 0;
+  // "Write your own" cannot be marked, so it does not count toward chapter progress.
+  const counted = (chapter.exercises || []).filter(ex => ex.type !== 'creative');
+  const totalEx = counted.length;
+  const doneEx = counted.filter(ex => cp.exercises && cp.exercises[ex.id] != null).length;
   const exPct = totalEx ? (doneEx / totalEx) : (totalEx === 0 ? 1 : 0);
   const totalSpeak = chapter.speakingPhrases ? chapter.speakingPhrases.length : 0;
   const speakPct = totalSpeak ? Math.min(1, (cp.speakingAttempts || 0) / totalSpeak) : (totalSpeak === 0 ? 1 : 0);
@@ -8776,9 +8778,11 @@ function submitCreative(exId, i) {
   const val = document.getElementById(`${exId}-ta${i}`).value.trim();
   const fb = document.getElementById(`${exId}-fb${i}`);
   fb.classList.add('show');
-  fb.textContent = val.length
-    ? "Nice work — saved. A teacher or native speaker can review this for accuracy."
-    : "Write something first — even one short sentence counts!";
+  if (!val.length) {
+    fb.textContent = "Write something first — even one short sentence counts!";
+    return; // an empty box earns nothing and is not recorded
+  }
+  fb.textContent = "Nice work — saved. A teacher or native speaker can review this for accuracy.";
   markExerciseAttempted(exId, 100);
 }
 
