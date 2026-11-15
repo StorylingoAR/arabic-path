@@ -79,7 +79,8 @@ const URL = process.env.APP_URL || 'http://localhost:8765/index.html';
       res.problems.forEach(p => fails.push(`chapter ${id}: ${p}`));
       exChecked += res.mcq + res.match + res.sent + res.trans + res.creative;
       // Speaking: phrase navigation
-      await page.evaluate(() => { nextPhrase(); prevPhrase(); });
+      // (review chapters have no phrases — nothing to navigate)
+      await page.evaluate(() => { if ((currentChapter.speakingPhrases || []).length) { nextPhrase(); prevPhrase(); } });
       const ph = await page.evaluate(() => document.getElementById('spAr') ? document.getElementById('spAr').textContent.length : -1);
       check(ph !== 0, `chapter ${id} speaking phrase empty`);
     }
