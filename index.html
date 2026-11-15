@@ -739,7 +739,7 @@ const chapters = [
         "<strong>Points to something near</strong> — used for things close to the speaker.",
         "<strong>Masculine, singular</strong> — the feminine (هَذِهِ) and plural forms come in later chapters.",
         "<strong>Works for people or things</strong> — a person, an animal, or an object.",
-        "<strong>Already definite</strong> — هَذَا carries the sense of \"the,\" so the noun after it never takes the article ال.",
+        "<strong>Makes a sentence with an indefinite noun</strong> — هَذَا كِتَابٌ (noun without ال) means \"This is a book.\" With ال, هَذَا الكِتَابُ means \"this book\" — a phrase, not a sentence. You will meet that form later.",
         "<strong>No verb \"is\" needed</strong> — Arabic has no linking verb in simple present statements. \"This book\" is a complete sentence on its own."
       ]},
       { type:"h", text:"Sentence Pattern" },
@@ -796,7 +796,6 @@ const chapters = [
       { name:"Natural Objects", words:[
         {icon:"⭐", ar:"نَجْمٌ", translit:"najmun", en:"Star"},
         {icon:"🌙", ar:"قَمَرٌ", translit:"qamarun", en:"Moon"},
-        {icon:"☀️", ar:"شَمْسٌ", translit:"shamsun", en:"Sun"},
         {icon:"💧", ar:"مَاءٌ", translit:"maa'un", en:"Water"}
       ]}
     ],
@@ -835,7 +834,7 @@ const chapters = [
         instructions:"Tap the word chips in the correct order.",
         items:[
           { words:["كِتَابٌ","هَذَا"], answer:["هَذَا","كِتَابٌ"] },
-          { words:["بَيْتٌ؟","هَلْ","هَذَا"], answer:["هَلْ","هَذَا","بَيْتٌ؟"] }
+          { words:["بَيْتٌ؟","أَهَذَا"], answer:["أَهَذَا","بَيْتٌ؟"] }
         ]
       },
       {
@@ -992,7 +991,7 @@ const chapters = [
         instructions:"Tap the word chips in the correct order.",
         items:[
           { words:["سَيَّارَةٌ","هَذِهِ"], answer:["هَذِهِ","سَيَّارَةٌ"] },
-          { words:["مَدْرَسَةٌ؟","هَلْ","هَذِهِ"], answer:["هَلْ","هَذِهِ","مَدْرَسَةٌ؟"] }
+          { words:["مَدْرَسَةٌ؟","أَهَذِهِ"], answer:["أَهَذِهِ","مَدْرَسَةٌ؟"] }
         ]
       },
       {
@@ -1103,7 +1102,7 @@ const chapters = [
         instructions:"Tap the word chips in the correct order.",
         items:[
           { words:["جَبَلٌ","ذَلِكَ"], answer:["ذَلِكَ","جَبَلٌ"] },
-          { words:["غُرْفَةٌ؟","تِلْكَ","هَلْ"], answer:["هَلْ","تِلْكَ","غُرْفَةٌ؟"] }
+          { words:["غُرْفَةٌ؟","أَتِلْكَ"], answer:["أَتِلْكَ","غُرْفَةٌ؟"] }
         ]
       },
       {
@@ -1149,7 +1148,7 @@ const chapters = [
           { promptText:"Which letter is \"nuun\"?", options:["ن","م","ل"], correct:0 },
           { icon:"🚗", promptText:"Which is correct for a nearby car?", options:["هَذَا سَيَّارَةٌ","هَذِهِ سَيَّارَةٌ"], correct:1 },
           { icon:"🏔️", promptText:"Which is correct for a faraway mountain?", options:["ذَلِكَ جَبَلٌ","تِلْكَ جَبَلٌ"], correct:0 },
-          { promptText:"Which word asks \"What is this?\"", options:["مَنْ هَذَا","مَا هَذَا","هَلْ هَذَا"], correct:1 },
+          { promptText:"Which word asks \"What is this?\"", options:["مَنْ هَذَا","مَا هَذَا","أَهَذَا"], correct:1 },
           { promptText:"شَمْسٌ (sun) is grammatically...", options:["Masculine","Feminine"], correct:1 }
         ]
       }
