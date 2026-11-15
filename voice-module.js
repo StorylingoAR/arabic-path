@@ -79,6 +79,18 @@ function speakWord(text, evt) {
 
 // ---------- Speech Recognition ----------
 
+// Can this device listen at all? (Firefox and some others cannot.)
+function canRecognizeSpeech() {
+  return !!(hasNativeVoice || window.SpeechRecognition || window.webkitSpeechRecognition);
+}
+// Without speech recognition the learner says the phrase aloud and confirms it.
+function markSaidIt() {
+  markSpeakingAttempt(speakIndex);
+  renderSpeakTracker();
+  const status = document.getElementById('voiceStatus');
+  if (status) status.textContent = '✓ Well done — marked as practised.';
+}
+
 let micPermissionGranted = false;
 
 async function ensureMicPermission() {

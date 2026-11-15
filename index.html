@@ -8860,8 +8860,11 @@ function renderSpeakingTab() {
     </div>
     <div class="speak-controls">
       <button class="action-btn listen-btn" onclick="listenToTarget()">🔊 Listen</button>
-      <button class="action-btn mic-btn" id="micBtn" onclick="startRecording()">🎙️ Record &amp; Check</button>
+      ${canRecognizeSpeech()
+        ? `<button class="action-btn mic-btn" id="micBtn" onclick="startRecording()">🎙️ Record &amp; Check</button>`
+        : `<button class="action-btn mic-btn" id="saidItBtn" onclick="markSaidIt()">✓ I said it</button>`}
     </div>
+    ${canRecognizeSpeech() ? '' : `<p class="speak-note" style="text-align:center;color:var(--text-muted);font-size:14px;">This browser can't listen to your voice. Say the phrase out loud, then tap <strong>I said it</strong>.</p>`}
     <div class="speak-nav">
       <button class="action-btn secondary" onclick="prevPhrase()" aria-label="Previous phrase">← Prev</button>
       <span class="count" id="spCount" aria-live="polite"></span>
