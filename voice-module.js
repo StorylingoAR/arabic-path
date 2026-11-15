@@ -66,7 +66,8 @@ async function speakArabicText(text, statusElId) {
 
 function listenToTarget() {
   const p = currentChapter.speakingPhrases[speakIndex];
-  speakArabicText(p.plain, 'voiceStatus');
+  // The vowelled text, so the voice reads the vowel marks (plain is only for scoring speech).
+  speakArabicText(p.ar, 'voiceStatus');
 }
 
 // Stops event bubbling so a 🔊 button inside a clickable flip-card doesn't
