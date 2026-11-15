@@ -1,0 +1,12 @@
+{
+  "xp": 96,
+  "streak": 3,
+  "lastVisitDate": "2026-11-12",
+  "lastChapterId": 1,
+  "selectedTrack": "classical",
+  "gatingEnabled": false,
+  "chapters": {
+    "0": { "exercises": { "a-ex1": 100 }, "speakingAttempts": 4, "speakAttemptedIdx": [0, 1, 2, 3] },
+    "1": { "exercises": { "ex1": 75, "ex2": 100, "ex3": 33, "ex4": 50, "ex5": 100 }, "speakingAttempts": 2, "speakAttemptedIdx": [0, 3] }
+  }
+}

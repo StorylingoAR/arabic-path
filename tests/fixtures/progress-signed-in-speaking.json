@@ -1,0 +1,13 @@
+{
+  "xp": 240,
+  "streak": 9,
+  "lastVisitDate": "2026-11-14",
+  "lastChapterId": 202,
+  "selectedTrack": "kids",
+  "gatingEnabled": true,
+  "chapters": {
+    "1": { "exercises": { "ex1": 100, "ex2": 100 }, "speakingAttempts": 6, "speakAttemptedIdx": [0, 1, 2, 3, 4, 5] },
+    "100": { "exercises": { "ex1": 50 }, "speakingAttempts": 1, "speakAttemptedIdx": [2] },
+    "202": { "exercises": { "k202-ex1": 100, "k202-ex3": 100 }, "speakingAttempts": 3, "speakAttemptedIdx": [0, 1, 3] }
+  }
+}
