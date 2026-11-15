@@ -8614,8 +8614,11 @@ const scoreChipHtml = exId => `<div class="score-chip" id="${exId}-score" role="
 
 function renderMCQItems(ex) {
   const rows = ex.items.map((it, i) => {
-    const opts = it.options.map((opt,oi) =>
-      `<button type="button" class="click-opt" onclick="mcqPick('${ex.id}',${i},${oi})" data-oi="${oi}" aria-pressed="false">${arText(opt)}</button>`
+    // Options are shown in a fresh random order each time; data-oi keeps each option's
+    // original index, so picking and scoring are unchanged.
+    const order = sampleArray(it.options.map((_, oi) => oi), it.options.length);
+    const opts = order.map(oi =>
+      `<button type="button" class="click-opt" onclick="mcqPick('${ex.id}',${i},${oi})" data-oi="${oi}" aria-pressed="false">${arText(it.options[oi])}</button>`
     ).join('');
     const promptHtml = it.promptAr
       ? `${it.icon?`<div class="q-icon-top">${it.icon}</div>`:''}<p class="q-text"><span class="arabic">${it.promptAr}</span></p>`
