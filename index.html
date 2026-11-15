@@ -7901,7 +7901,8 @@ function chapterProgressPct(chapter) {
   // "Write your own" cannot be marked, so it does not count toward chapter progress.
   const counted = (chapter.exercises || []).filter(ex => ex.type !== 'creative');
   const totalEx = counted.length;
-  const doneEx = counted.filter(ex => cp.exercises && cp.exercises[ex.id] != null).length;
+  // An exercise counts as done once its best score reaches EXERCISE_PASS_PCT (scores are stored as before).
+  const doneEx = counted.filter(ex => cp.exercises && (cp.exercises[ex.id] || 0) >= EXERCISE_PASS_PCT).length;
   const exPct = totalEx ? (doneEx / totalEx) : (totalEx === 0 ? 1 : 0);
   const totalSpeak = chapter.speakingPhrases ? chapter.speakingPhrases.length : 0;
   const speakPct = totalSpeak ? Math.min(1, (cp.speakingAttempts || 0) / totalSpeak) : (totalSpeak === 0 ? 1 : 0);
@@ -7909,6 +7910,7 @@ function chapterProgressPct(chapter) {
   return Math.round(pct);
 }
 const COMPLETION_THRESHOLD = 70; // % of a chapter needed to unlock its successor when gating is on
+const EXERCISE_PASS_PCT = 80;    // an exercise counts toward chapter progress once its best score reaches this
 
 // A chapter is accessible if: it has real content (not locked==true, which
 // means "not built yet"), AND either gating is off, or it has no
@@ -7917,6 +7919,9 @@ function isChapterAccessible(chapter) {
   if (chapter.locked) return false;
   if (!progress.gatingEnabled) return true;
   if (chapter.requires == null) return true;
+  // A chapter the learner has already started stays open, even if a stricter
+  // progress rule now puts its prerequisite below the threshold.
+  if (progress.chapters[chapter.id]) return true;
   const reqChapter = chapters.find(c => c.id === chapter.requires);
   if (!reqChapter) return true;
   return chapterProgressPct(reqChapter) >= COMPLETION_THRESHOLD;
