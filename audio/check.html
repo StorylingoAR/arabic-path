@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Clip ear-check — Arabic Path</title>
+<style>
+  :root { --bg:#f4f6f8; --card:#fff; --text:#1c2733; --muted:#5b6876; --line:#d8dee5; --ok:#1f7a4d; --bad:#b3261e; --accent:#1f5fa8; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12171d; --card:#1b232c; --text:#e8edf2; --muted:#a3afbc; --line:#33404d; --ok:#5fd09a; --bad:#ff8a80; --accent:#8ab8f0; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:22px; margin:0 0 6px; }
+  p { color:var(--muted); margin:0 0 14px; }
+  .bar { position:sticky; top:0; background:var(--bg); padding:10px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; border-bottom:1px solid var(--line); margin-bottom:12px; }
+  .bar span { margin-right:auto; color:var(--muted); }
+  button { font:inherit; min-height:44px; padding:8px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  @media (prefers-color-scheme: dark) { button.primary { color:#10151b; } }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px; }
+  .row .ar { font-size:26px; direction:rtl; flex:1 1 180px; min-width:0; overflow-wrap:anywhere; }
+  .row .meta { color:var(--muted); font-size:13px; flex-basis:100%; }
+  .row[data-mark="ok"] { border-color:var(--ok); }
+  .row[data-mark="bad"] { border-color:var(--bad); }
+  .row[data-mark="ok"] .yes { background:var(--ok); border-color:var(--ok); color:#fff; }
+  .row[data-mark="bad"] .no { background:var(--bad); border-color:var(--bad); color:#fff; }
+  .empty { background:var(--card); border:1px dashed var(--line); border-radius:12px; padding:24px; text-align:center; color:var(--muted); }
+  #out { width:100%; min-height:90px; margin-top:12px; font:13px/1.4 ui-monospace, Consolas, monospace; display:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Clip ear-check</h1>
+  <p>Clips the machine could not check (letter names, very short words) wait here. Play each one, mark it ✓ if it is right or ✗ if it is wrong, then press <strong>Copy results</strong> and paste them back to the assistant. Your marks are kept in this browser until you clear them.</p>
+  <div class="bar">
+    <span id="count" role="status" aria-live="polite">Loading…</span>
+    <button id="copy" class="primary" type="button">Copy results</button>
+    <button id="clear" type="button">Clear my marks</button>
+  </div>
+  <div id="list"></div>
+  <textarea id="out" readonly aria-label="Results to copy"></textarea>
+</main>
+<script>
+const KEY = 'arabicPathClipCheck';   // this page only; not the app's progress
+let marks = {};
+try { marks = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(marks)); } catch (e) {} };
+const list = document.getElementById('list'), count = document.getElementById('count'), out = document.getElementById('out');
+let pending = [], player = null;
+
+function play(f) {
+  if (player) player.pause();
+  player = new Audio('ar/' + f + '.mp3');
+  player.play().catch(() => { count.textContent = 'Could not play ' + f + '.mp3'; });
+}
+function setMark(text, f, value, row) {
+  if (marks[text] && marks[text].mark === value) delete marks[text]; else marks[text] = { f, mark: value };
+  save();
+  row.dataset.mark = marks[text] ? marks[text].mark : '';
+  row.querySelector('.yes').setAttribute('aria-pressed', row.dataset.mark === 'ok');
+  row.querySelector('.no').setAttribute('aria-pressed', row.dataset.mark === 'bad');
+  tally();
+}
+function tally() {
+  const done = pending.filter(([t]) => marks[t]).length;
+  count.textContent = pending.length ? `${pending.length} ${pending.length === 1 ? 'clip' : 'clips'} waiting · ${done} marked` : 'No clips are waiting for an ear-check.';
+}
+function render() {
+  list.innerHTML = '';
+  if (!pending.length) {
+    list.innerHTML = '<div class="empty">No clips are waiting for an ear-check. Nothing to do here for now.</div>';
+    tally();
+    return;
+  }
+  pending.forEach(([text, item]) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.dataset.mark = marks[text] ? marks[text].mark : '';
+    const ar = document.createElement('div'); ar.className = 'ar'; ar.lang = 'ar'; ar.textContent = text;
+    const mk = (label, cls, aria, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.className = cls; b.setAttribute('aria-label', aria + ': ' + text); b.onclick = fn; return b; };
+    const yes = mk('✓ Right', 'yes', 'Mark right', () => setMark(text, item.f, 'ok', row));
+    const no = mk('✗ Wrong', 'no', 'Mark wrong', () => setMark(text, item.f, 'bad', row));
+    yes.setAttribute('aria-pressed', row.dataset.mark === 'ok'); no.setAttribute('aria-pressed', row.dataset.mark === 'bad');
+    const meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = `${item.f}.mp3` + (item.d ? ` · ${item.d} s` : '');
+    row.append(ar, mk('🔊 Play', 'play', 'Play', () => play(item.f)), yes, no, meta);
+    list.appendChild(row);
+  });
+  tally();
+}
+document.getElementById('copy').onclick = async () => {
+  const result = { checked: new Date().toISOString().slice(0, 10), ok: [], bad: [] };
+  pending.forEach(([text, item]) => { const m = marks[text]; if (m && m.f === item.f) result[m.mark === 'ok' ? 'ok' : 'bad'].push({ text, f: item.f }); });
+  const json = JSON.stringify(result, null, 1);
+  out.style.display = 'block'; out.value = json;
+  try { await navigator.clipboard.writeText(json); count.textContent = `Copied: ${result.ok.length} right, ${result.bad.length} wrong.`; }
+  catch (e) { out.select(); count.textContent = 'Select the text below and copy it.'; }
+};
+document.getElementById('clear').onclick = () => { marks = {}; save(); render(); };
+
+fetch('manifest.json', { cache: 'no-store' })
+  .then(r => r.json())
+  .then(m => { pending = Object.entries(m.items || {}).filter(([, it]) => it && it.check === 'pending'); render(); })
+  .catch(() => { count.textContent = 'Could not read manifest.json — open this page through the local server, not as a file.'; });
+</script>
+</body>
+</html>
