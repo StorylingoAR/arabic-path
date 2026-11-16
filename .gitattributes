@@ -1,0 +1,5 @@
+# Keep every text file with LF line endings on every machine: the scripts in scripts/ and tests/
+# find the data inside index.html by exact text, and Windows line endings break that.
+* text=auto eol=lf
+*.woff2 binary
+*.mp3 binary
