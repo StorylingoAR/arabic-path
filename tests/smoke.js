@@ -106,7 +106,7 @@ const URL = process.env.APP_URL || 'http://localhost:8765/index.html';
   // gating, from a clean slate: chapter 2 must be locked until chapter 1 passes the threshold
   await page.evaluate(() => { progress.chapters = {}; selectTrack('classical'); toggleGating(true); });
   const gated = await page.evaluate(() => ({
-    locked: [...document.querySelectorAll('.ch-card.locked')].filter(e => /to unlock/.test(e.textContent)).length,
+    locked: [...document.querySelectorAll('.ch-card.locked')].filter(e => /opens this one/.test(e.textContent)).length,
     openable: document.querySelectorAll('button.ch-card').length }));
   check(gated.locked > 0, 'gating on: no chapter shows an unlock requirement');
   check(gated.openable > 0, 'gating on: first chapter should still be openable');

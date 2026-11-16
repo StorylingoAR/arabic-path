@@ -16,7 +16,8 @@ function rng(seed) {                                                 // small de
   return () => { a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 const shuffle = (arr, seed) => { const r = rng(seed), a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const kidPic = icon => `<span class="kid-pic" role="img" aria-label="picture">${icon}</span>`;
+// The label is the word's English meaning, so a screen reader says "orange", not "picture".
+const kidPic = (icon, en) => `<span class="kid-pic" role="img" aria-label="${String(en || 'picture').split(' — ')[0].replace(/"/g, '&quot;')}">${icon}</span>`;
 const kidLetter = l => `<span class="kid-letter">${l}</span>`;
 const L = l => `<span class="kid-letter-inline">${l}</span>`;
 
@@ -186,7 +187,7 @@ function wordsChapter(o) {
   const q1 = pick(Math.min(5, words.length), 1).map((wi, i) => {
     const [ic, ar, , en] = words[wi];
     const o2 = options(ar, arList, seed + 10 + i, i + 1);
-    const prompt = phrase ? `Which Arabic means “${words[wi][4]}”?` : `${kidPic(ic)} Which word is this?`;
+    const prompt = phrase ? `Which Arabic means “${words[wi][4]}”?` : `${kidPic(ic, en)} Which word is this?`;
     return { promptText: prompt, ...o2 };
   });
   // Exercise 2: Arabic word -> English meaning
@@ -225,8 +226,8 @@ function reviewChapter(id, unit, label, requires, title, arabicTitle, desc, sour
   const seed = id * 13;
   const picks = shuffle(pool.map((_, i) => i), seed).slice(0, 6);
   const items = picks.map((wi, i) => {
-    const [ic, ar] = pool[wi];
-    return { promptText: `${kidPic(ic)} Which word is this?`, ...options(ar, arPool, seed + i, i) };
+    const [ic, ar, , en] = pool[wi];
+    return { promptText: `${kidPic(ic, en)} Which word is this?`, ...options(ar, arPool, seed + i, i) };
   });
   const exercises = [{ id: `k${id}-ex1`, type: 'mcq', title: 'Exercise 1 — Picture Quiz', instructions: 'Look at the picture and tap the matching word.', items }];
   if (letterPool) {
