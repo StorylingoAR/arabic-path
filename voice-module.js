@@ -1,6 +1,7 @@
 /* =====================================================================
-   VOICE MODULE — native TTS + Speech Recognition via Capacitor plugins,
-   with an automatic fallback to browser speech APIs.
+   VOICE MODULE — recorded clips first (playArabic), then native TTS +
+   Speech Recognition via Capacitor plugins, with an automatic fallback
+   to browser speech APIs.
 
    This one file serves two deployments from the same source:
      - Inside the Android/iOS app (Capacitor WebView): uses the native
@@ -64,17 +65,138 @@ async function speakArabicText(text, statusElId) {
   window.speechSynthesis.speak(utter);
 }
 
+// ---------- Recorded clips (audio/manifest.json), device voice as the fallback ----------
+
+/* CLEAN-AR START — also loaded by scripts/extract-arabic.js: keep this block self-contained. */
+// The spoken name of each letter: a bare letter is voiced by its name, not by its sound.
+const AR_LETTER_NAMES = {
+  'ا':'أَلِف', 'أ':'أَلِف', 'ب':'بَاء', 'ت':'تَاء', 'ث':'ثَاء', 'ج':'جِيم', 'ح':'حَاء', 'خ':'خَاء',
+  'د':'دَال', 'ذ':'ذَال', 'ر':'رَاء', 'ز':'زَاي', 'س':'سِين', 'ش':'شِين', 'ص':'صَاد', 'ض':'ضَاد',
+  'ط':'طَاء', 'ظ':'ظَاء', 'ع':'عَيْن', 'غ':'غَيْن', 'ف':'فَاء', 'ق':'قَاف', 'ك':'كَاف', 'ل':'لَام',
+  'م':'مِيم', 'ن':'نُون', 'ه':'هَاء', 'و':'وَاو', 'ي':'يَاء'
+};
+// One spelling per clip: NFC, no tatweel, no markup or Latin, single spaces, no comma at the edges.
+function cleanAr(text) {
+  return String(text == null ? '' : text).normalize('NFC')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/ـ/g, '')
+    .replace(/[^؀-ۿ]+/g, ' ')
+    .replace(/^[\s،؛]+|[\s،؛]+$/g, '')
+    .replace(/\s+/g, ' ');
+}
+// The clip texts for one string as the app shows it: "A / B" and "A ← B" are two clips; a bare letter is its name.
+function arSpeakable(text) {
+  return String(text == null ? '' : text).split(/[\/←→]/).map(cleanAr).filter(Boolean)
+    .map(t => AR_LETTER_NAMES[t] || t);
+}
+/* CLEAN-AR END */
+
+const AUDIO_DIR = 'audio/ar/';
+const AUDIO_CACHE = 'arabic-audio-v1';
+let AUDIO_MANIFEST = null;   // { version, voice, format, items: { text: { f, d, check } } }
+
+// Loaded once, after the first screen is drawn. Any failure leaves the device voice in charge.
+function loadAudioManifest() {
+  if (typeof fetch !== 'function') return Promise.resolve(null);
+  return fetch('audio/manifest.json')
+    .then(r => (r.ok ? r.json() : null))
+    .then(m => { if (m && m.items && typeof m.items === 'object') AUDIO_MANIFEST = m; return AUDIO_MANIFEST; })
+    .catch(() => null);
+}
+if (typeof window !== 'undefined') {
+  if (document.readyState === 'complete') setTimeout(loadAudioManifest, 0);
+  else window.addEventListener('load', () => setTimeout(loadAudioManifest, 0));
+}
+
+// The clip for one cleaned text — only when it exists and has passed its check ("asr" or "ear").
+function clipFor(cleanText) {
+  const hit = AUDIO_MANIFEST && AUDIO_MANIFEST.items[cleanText];
+  return hit && hit.f && (hit.check === 'asr' || hit.check === 'ear') ? AUDIO_DIR + hit.f + '.mp3' : null;
+}
+
+let currentClip = null;
+// Plays one file: from Cache Storage when it is there (so it works offline), else from the network.
+async function playFile(url) {
+  let src = url, blobUrl = null;
+  try {
+    if ('caches' in window) {
+      const cached = await caches.match(url);
+      if (cached) { blobUrl = URL.createObjectURL(await cached.blob()); src = blobUrl; }
+    }
+  } catch (e) { /* no cache: use the network */ }
+  if (currentClip) { try { currentClip.pause(); } catch (e) {} }
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  const audio = new Audio(src);
+  currentClip = audio;
+  try {
+    await new Promise((resolve, reject) => {
+      audio.onended = resolve;
+      audio.onpause = resolve;            // another clip took over
+      audio.onerror = () => reject(new Error('clip failed: ' + url));
+      const started = audio.play();
+      if (started && started.catch) started.catch(reject);
+    });
+  } finally {
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    if (currentClip === audio) currentClip = null;
+  }
+}
+
+// The one way the app says Arabic: the recorded clip when there is one, otherwise the device voice.
+// Always pass the vowelled text.
+async function playArabic(text, statusElId) {
+  const parts = arSpeakable(text);
+  const urls = parts.map(clipFor);
+  if (parts.length && urls.every(Boolean)) {
+    const statusEl = statusElId ? document.getElementById(statusElId) : null;
+    try {
+      if (statusEl) statusEl.textContent = '🔊 Playing...';
+      for (const url of urls) await playFile(url);
+      if (statusEl) statusEl.textContent = '';
+      return;
+    } catch (e) { /* fall through to the device voice */ }
+  }
+  return speakArabicText(text, statusElId);
+}
+
+// Every Arabic string a chapter can play (lesson examples, word cards, speaking phrases).
+function chapterAudioTexts(ch) {
+  const out = [];
+  (ch.content || []).forEach(b => { if (b.ar) out.push(b.ar); (b.items || []).forEach(i => i && i.ar && out.push(i.ar)); });
+  (ch.vocabCategories || []).forEach(cat => (cat.words || []).forEach(w => out.push(w.ar)));
+  (ch.speakingPhrases || []).forEach(p => out.push(p.ar));
+  return out;
+}
+// When a chapter opens, fetch its clips in the background into Cache Storage, so 🔊 is instant and
+// works offline afterwards. Nothing is fetched for chapters that are not opened, or without clips.
+async function precacheChapterAudio(ch) {
+  try {
+    if (!ch || !('caches' in window)) return 0;
+    if (!AUDIO_MANIFEST) await loadAudioManifest();
+    if (!AUDIO_MANIFEST) return 0;
+    const urls = [...new Set(chapterAudioTexts(ch).flatMap(arSpeakable).map(clipFor).filter(Boolean))];
+    if (!urls.length) return 0;
+    const cache = await caches.open(AUDIO_CACHE);
+    let added = 0;
+    for (const url of urls) {
+      if (await cache.match(url)) continue;
+      try { const r = await fetch(url); if (r.ok) { await cache.put(url, r); added++; } } catch (e) { /* offline: next time */ }
+    }
+    return added;
+  } catch (e) { return 0; }
+}
+
 function listenToTarget() {
   const p = currentChapter.speakingPhrases[speakIndex];
   // The vowelled text, so the voice reads the vowel marks (plain is only for scoring speech).
-  speakArabicText(p.ar, 'voiceStatus');
+  playArabic(p.ar, 'voiceStatus');
 }
 
 // Stops event bubbling so a 🔊 button inside a clickable flip-card doesn't
 // also trigger the card's own flip/click handler — same behavior as before.
 function speakWord(text, evt) {
   if (evt) evt.stopPropagation();
-  speakArabicText(text);
+  playArabic(text);
 }
 
 // ---------- Speech Recognition ----------
