@@ -8860,7 +8860,8 @@ function markExerciseAttempted(exId, pct) {
     const xpGain = Math.round((pct - prevPct) / 100 * 20);
     progress.xp = (progress.xp || 0) + xpGain;
   }
-  progress.chapters[cid].exercises[exId] = pct;
+  // Keep the best score: a weaker retry must never take back a passed exercise (EXERCISE_PASS_PCT).
+  progress.chapters[cid].exercises[exId] = Math.max(prevPct, pct);
   saveProgress(progress);
   refreshCurrentView();
 }
